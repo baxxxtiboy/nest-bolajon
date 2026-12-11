@@ -27,7 +27,8 @@ export class Application {
     // public/ papkasi: mijoz ilovasi (/) va admin panel (/admin/)
     const express = app as NestExpressApplication;
     const root = join(__dirname, '..', '..');
-    express.useStaticAssets(join(root, 'public'));
+    // extensions: /login -> login.html
+    express.useStaticAssets(join(root, 'public'), { extensions: ['html'] });
     // Xarita kutubxonasi (Leaflet) npm paketidan beriladi, CDN shart emas
     express.useStaticAssets(join(root, 'node_modules', 'leaflet', 'dist'), {
       prefix: '/vendor/leaflet/',

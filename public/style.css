@@ -69,7 +69,7 @@ a { color: var(--info); }
 .btn:active { transform: scale(0.98); }
 .btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-.btn.primary:hover { background: #15b152; }
+.btn.primary:hover { background: #f06a0a; }
 .btn.dark { background: var(--ink); border-color: var(--ink); color: #fff; }
 .btn.danger { color: var(--bad); }
 .btn.danger.fill { background: var(--bad); border-color: var(--bad); color: #fff; }

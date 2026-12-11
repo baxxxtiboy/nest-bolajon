@@ -10,7 +10,7 @@ const api = createApi({
     S.reservation = null;
     renderTop();
     render();
-    openAuth();
+    goLogin();
   },
 });
 
@@ -86,8 +86,18 @@ const FINISH_TEXT = {
 
 function needLogin() {
   if (S.user) return false;
-  openAuth();
+  goLogin();
   return true;
+}
+
+// Alohida kirish sahifasi (/login). Tanlangan mashina bo'lsa, kirgach unga qaytadi.
+function goLogin(mode) {
+  const next = S.selected?.code
+    ? '/?s=' + encodeURIComponent(S.selected.code)
+    : location.pathname + location.search;
+  const q = new URLSearchParams({ next });
+  if (mode) q.set('mode', mode);
+  location.href = '/login?' + q;
 }
 
 async function guard(fn) {
@@ -244,7 +254,9 @@ function pkgPicker(prefix = 'pkg') {
   }
   return `<div class="pkgs" role="radiogroup" aria-label="Vaqt paketi">${S.packages
     .map(
-      (p) => `<button type="button" class="pkg ${p.id === S.pkg ? 'on' : ''}" role="radio" aria-checked="${p.id === S.pkg}" data-${prefix}="${p.id}">
+      (
+        p,
+      ) => `<button type="button" class="pkg ${p.id === S.pkg ? 'on' : ''}" role="radio" aria-checked="${p.id === S.pkg}" data-${prefix}="${p.id}">
         <b>${p.minutes}</b><span>daqiqa</span><small>${money(p.price)}</small></button>`,
     )
     .join('')}</div>`;
@@ -435,7 +447,10 @@ function bindStart(code, rerender) {
   bindPicker('pkg', rerender);
   $('#start-btn').onclick = () => {
     if (!$('#safe-ok').checked) {
-      toast('Bola mashinada o‘tirganini va yonida ekaningizni tasdiqlang', true);
+      toast(
+        'Bola mashinada o‘tirganini va yonida ekaningizni tasdiqlang',
+        true,
+      );
       $('#safe-ok').focus();
       return;
     }
@@ -600,7 +615,10 @@ function openExtend() {
   $('#ext-go').onclick = () =>
     guard(async () => {
       try {
-        setRide((await api.post(`/rides/${S.ride.id}/extend`, { tariff_id: S.pkg })).data);
+        setRide(
+          (await api.post(`/rides/${S.ride.id}/extend`, { tariff_id: S.pkg }))
+            .data,
+        );
       } catch (e) {
         if (/Hamyon/.test(e.message)) {
           closeModal();
@@ -740,7 +758,7 @@ function renderTop() {
   }
 }
 
-$('#login-btn').onclick = () => openAuth();
+$('#login-btn').onclick = () => goLogin();
 $('#balance-btn').onclick = () => openWallet();
 $('#menu-btn').onclick = (e) => {
   e.stopPropagation();
@@ -782,36 +800,7 @@ async function logout() {
   render();
 }
 
-// ---------- Kirish / ro'yxatdan o'tish ----------
-
-function openAuth(mode = 'signin') {
-  const reg = mode === 'register';
-  modal(
-    `<div class="tabs" role="tablist">
-       <button type="button" class="${reg ? '' : 'on'}" data-m="signin">Kirish</button>
-       <button type="button" class="${reg ? 'on' : ''}" data-m="register">Ro'yxatdan o'tish</button>
-     </div>
-     <form class="stack">
-       ${reg ? `<div class="field"><label for="f-name">Ism</label><input id="f-name" name="full_name" required minlength="2" maxlength="80" autocomplete="name"></div>` : ''}
-       <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" required autocomplete="email"></div>
-       ${reg ? `<div class="field"><label for="f-phone">Telefon (ixtiyoriy)</label><input id="f-phone" name="phone" type="tel" placeholder="+998901234567" autocomplete="tel"></div>` : ''}
-       <div class="field"><label for="f-pass">Parol</label><input id="f-pass" name="password" type="password" required autocomplete="${reg ? 'new-password' : 'current-password'}">
-       ${reg ? '<span class="small muted">Kamida 8 belgi: katta va kichik harf, raqam, belgi</span>' : ''}</div>
-       <p class="error"></p>
-       <button class="btn primary block">${reg ? 'Akkaunt ochish' : 'Kirish'}</button>
-     </form>`,
-    async (data) => {
-      if (!data.phone) delete data.phone;
-      await api.signIn(reg ? '/auth/register' : '/auth/signin', data);
-      await afterLogin();
-      toast(reg ? 'Xush kelibsiz! Hamyonni to‘ldiring.' : 'Xush kelibsiz!');
-      if (reg) setTimeout(openWallet, 300);
-    },
-  );
-  $$('#modal [data-m]').forEach(
-    (b) => (b.onclick = () => openAuth(b.dataset.m)),
-  );
-}
+// ---------- Kirishdan keyin ----------
 
 async function afterLogin() {
   await loadMe();
@@ -1181,6 +1170,16 @@ async function boot() {
   });
   guard(loadZones);
   if (await api.refresh()) await guard(afterLogin);
+  // Ro'yxatdan o'tib qaytgan bo'lsa (/login -> /?welcome=1)
+  const q = new URLSearchParams(location.search);
+  if (q.has('welcome')) {
+    q.delete('welcome');
+    history.replaceState(null, '', location.pathname + (q.size ? '?' + q : ''));
+    if (S.user) {
+      toast('Xush kelibsiz! Hamyonni to‘ldiring.');
+      setTimeout(openWallet, 300);
+    }
+  }
   handlePaymentReturn();
   await guard(loadNearby);
   render();
