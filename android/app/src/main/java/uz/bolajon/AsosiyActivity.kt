@@ -32,6 +32,9 @@ class AsosiyActivity : Activity() {
 
     private lateinit var web: WebView
     private lateinit var yuklanish: ProgressBar
+
+    // Ilova ochilganda server (Render) uyg'onguncha ko'rinadigan lokal ekran (assets/yuklash.html)
+    private var parda: WebView? = null
     private val server = Uri.parse(BuildConfig.SERVER_URL)
 
     // Ruxsat so'ralayotganda kutib turgan so'rovlar
@@ -50,6 +53,14 @@ class AsosiyActivity : Activity() {
         val ildiz = FrameLayout(this).apply {
             addView(web, FrameLayout.LayoutParams(-1, -1))
             addView(yuklanish, FrameLayout.LayoutParams(-1, 12))
+        }
+        if (savedInstanceState == null) {
+            parda = WebView(this).apply {
+                settings.javaScriptEnabled = true
+                setBackgroundColor(0xFFFFD9B8.toInt())
+                loadUrl("file:///android_asset/yuklash.html")
+            }
+            ildiz.addView(parda, FrameLayout.LayoutParams(-1, -1))
         }
         setContentView(ildiz)
 
@@ -88,7 +99,18 @@ class AsosiyActivity : Activity() {
         if (web.canGoBack()) web.goBack() else super.onBackPressed()
     }
 
+    // Asosiy sahifa (yoki xato sahifasi) tayyor bo'lgach yuklanish ekranini silliq yo'qotamiz
+    private fun pardaniOl() {
+        val p = parda ?: return
+        parda = null
+        p.animate().alpha(0f).setDuration(350).withEndAction {
+            (p.parent as? FrameLayout)?.removeView(p)
+            p.destroy()
+        }.start()
+    }
+
     override fun onDestroy() {
+        parda?.destroy()
         web.destroy()
         super.onDestroy()
     }
@@ -181,6 +203,12 @@ class AsosiyActivity : Activity() {
 
         override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
             yuklanish.visibility = View.VISIBLE
+        }
+
+        override fun onPageFinished(view: WebView, url: String?) {
+            yuklanish.visibility = View.GONE
+            // Sayt sahifasi o'zining yuklanish ekranini ko'rsatadi, shuning uchun ilovaniki endi kerak emas
+            if (url != null && url != "about:blank") pardaniOl()
         }
 
         // Internet yo'q yoki server uxlab qolgan: o'zimizning sahifa, "Qayta urinish" tugmasi bilan

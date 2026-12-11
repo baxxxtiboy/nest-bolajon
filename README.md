@@ -14,7 +14,9 @@ tanlab hamyondan to'laydi va **mashina yoqiladi**. Vaqt tugasa mashina **o'zi o'
 - Admin panel: https://nest-bolajon.onrender.com/admin/
 - **Android ilova (APK):** https://github.com/baxxxtiboy/nest-bolajon/releases/latest/download/bolajon.apk
 
-Render bepul tarifda server 15 daqiqa so'rov bo'lmasa uxlaydi — birinchi ochilish ~1 daqiqa.
+Render bepul tarifda server 15 daqiqa so'rov bo'lmasa uxlaydi. Shuning uchun server o'zi har 5 daqiqada
+`GET /api/v1/info` qiladi (`src/api/keep-alive.service.ts`, o'chirish: `KEEP_ALIVE=false`).
+Server qayta ishga tushayotganda sayt va Android ilovada "Yuklanmoqda…" ekrani chiqadi.
 
 ## Android ilova
 

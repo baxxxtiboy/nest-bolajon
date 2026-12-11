@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Ilova ochilganda, server (Render) javob berguncha ko'rinadigan ekran.
+     Ko'rinishi saytdagi public/index.html ichidagi #splash bilan bir xil. -->
+<style>
+html, body { margin: 0; height: 100%; }
+/* Yuklanish ekrani (sayt va Android ilova uchun bir xil ko'rinish) */
+#splash {
+  position: fixed; inset: 0; z-index: 5000;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+  background: radial-gradient(circle at 50% 35%, #fff3e8 0, #ffd9b8 70%, #ffc898 100%);
+  font: 16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: #4a1d00;
+  transition: opacity .45s ease, visibility .45s;
+}
+#splash.gone { opacity: 0; visibility: hidden; }
+#splash .sp-logo {
+  display: flex; align-items: center; gap: 10px; font-size: 30px; font-weight: 800; letter-spacing: -.02em;
+}
+#splash .sp-dot {
+  width: 46px; height: 46px; border-radius: 50%; background: #ff7a1a; color: #4a1d00;
+  display: grid; place-items: center; font-size: 24px; box-shadow: 0 6px 18px rgb(255 122 26 / .45);
+}
+#splash .sp-road {
+  position: relative; width: 240px; height: 90px; overflow: hidden;
+}
+#splash .sp-car {
+  position: absolute; left: 50%; bottom: 14px; font-size: 64px; line-height: 1;
+  transform: translateX(-50%); animation: sp-bounce .5s ease-in-out infinite alternate;
+}
+#splash .sp-line {
+  position: absolute; left: 0; right: 0; bottom: 6px; height: 5px; border-radius: 3px;
+  background: repeating-linear-gradient(90deg, #4a1d00 0 26px, transparent 26px 44px);
+  opacity: .35; animation: sp-road .5s linear infinite;
+}
+#splash .sp-puff {
+  position: absolute; bottom: 20px; left: calc(50% + 34px); width: 12px; height: 12px; border-radius: 50%;
+  background: #fff; opacity: 0; animation: sp-puff 1s ease-out infinite;
+}
+#splash .sp-puff:nth-child(4) { animation-delay: .5s; }
+#splash .sp-text { font-weight: 650; min-height: 1.4em; text-align: center; padding: 0 24px; }
+#splash .sp-bar {
+  width: 180px; height: 6px; border-radius: 3px; background: rgb(74 29 0 / .12); overflow: hidden;
+}
+#splash .sp-bar i {
+  display: block; width: 40%; height: 100%; border-radius: 3px; background: #ff7a1a;
+  animation: sp-bar 1.2s ease-in-out infinite;
+}
+@keyframes sp-bounce { to { transform: translateX(-50%) translateY(-5px) rotate(-2deg); } }
+@keyframes sp-road { to { background-position: 44px 0; } }
+@keyframes sp-puff {
+  0% { opacity: .8; transform: translate(0, 0) scale(.6); }
+  100% { opacity: 0; transform: translate(40px, -14px) scale(1.6); }
+}
+@keyframes sp-bar { 0% { transform: translateX(-100%); } 100% { transform: translateX(260%); } }
+@media (prefers-reduced-motion: reduce) {
+  #splash *, #splash *::before { animation: none !important; }
+}
+</style>
+</head>
+<body>
+  <div id="splash" role="status" aria-live="polite">
+    <div class="sp-logo"><span class="sp-dot">B</span>Bolajon</div>
+    <div class="sp-road" aria-hidden="true">
+      <span class="sp-car">🚗</span><span class="sp-line"></span><span class="sp-puff"></span><span class="sp-puff"></span>
+    </div>
+    <div class="sp-bar" aria-hidden="true"><i></i></div>
+    <p class="sp-text" id="splash-text">Yuklanmoqda…</p>
+  </div>
+  <script>
+    var t = document.getElementById('splash-text');
+    setTimeout(function () { t.textContent = "Server uyg'onmoqda, biroz kuting… 🚗💨"; }, 3000);
+    setTimeout(function () { t.textContent = "Yana bir oz… birinchi ochilish ~1 daqiqa olishi mumkin"; }, 20000);
+  </script>
+</body>
+</html>

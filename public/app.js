@@ -1156,6 +1156,14 @@ function openProfile() {
 
 // ---------- Ishga tushish ----------
 
+// Yuklanish ekrani (index.html): server javob bergach yo'qoladi
+function hideSplash() {
+  const s = $('#splash');
+  if (!s) return;
+  s.classList.add('gone');
+  setTimeout(() => s.remove(), 500);
+}
+
 async function boot() {
   render();
   await guard(async () => {
@@ -1168,6 +1176,7 @@ async function boot() {
     $('#site-name').textContent = S.info.site_name.split(' ')[0];
     document.title = S.info.site_name;
   });
+  hideSplash();
   guard(loadZones);
   if (await api.refresh()) await guard(afterLogin);
   // Ro'yxatdan o'tib qaytgan bo'lsa (/login -> /?welcome=1)

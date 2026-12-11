@@ -9,6 +9,7 @@ import { databaseOptions } from '../config/database';
 import { LibModule } from '../infrastructure/lib/lib.module';
 import { AdminModule } from './admin/admin.module';
 import { AuthModule } from './auth/auth.module';
+import { KeepAliveService } from './keep-alive.service';
 import { CardModule } from './card/card.module';
 import { RideModule } from './ride/ride.module';
 import { CarModule } from './car/car.module';
@@ -41,6 +42,8 @@ import { ZoneModule } from './zone/zone.module';
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_GUARD, useClass: AuthGuard },
     { provide: APP_GUARD, useClass: RolesGuard },
+    // Render uxlamasligi uchun har 5 daqiqada o'ziga GET
+    KeepAliveService,
   ],
 })
 export class AppModule {}
