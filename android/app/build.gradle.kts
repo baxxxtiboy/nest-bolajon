@@ -10,7 +10,8 @@ val imzoParol = System.getenv("IMZO_PAROL") ?: ""
 // Ilova ochadigan sayt (server). GitHub'da repo o'zgaruvchisi SERVER_URL bilan almashtiriladi.
 val serverUrl = (System.getenv("SERVER_URL")?.takeIf { it.isNotBlank() }
     ?: "https://nest-bolajon.onrender.com").trimEnd('/')
-val serverHost = java.net.URI(serverUrl).host
+// "java" nomi Gradle'dagi java {} bilan to'qnashadi, shuning uchun oddiy satr bilan
+val serverHost = serverUrl.substringAfter("://").substringBefore("/").substringBefore(":")
 
 android {
     namespace = "uz.bolajon"
