@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f7f5f1;
+         font: 16px/1.5 system-ui, sans-serif; color: #101511; text-align: center; padding: 24px; box-sizing: border-box; }
+  .em { font-size: 64px; }
+  h1 { font-size: 22px; margin: 12px 0 6px; }
+  p { color: #68736b; margin: 0 0 24px; }
+  button { font: inherit; font-weight: 650; border: 0; border-radius: 14px; padding: 14px 28px;
+           background: #ff7a1a; color: #fff; }
+</style>
+</head>
+<body>
+  <div>
+    <div class="em">🚗💤</div>
+    <h1>Ulanib bo'lmadi</h1>
+    <p>Internetni tekshiring. Server uyg'onayotgan bo'lsa,<br>bir daqiqadan keyin qayta urinib ko'ring.</p>
+    <button id="b">Qayta urinish</button>
+  </div>
+  <script>
+    var u = new URLSearchParams(location.search).get('u');
+    document.getElementById('b').onclick = function () {
+      if (u && /^https:\/\//.test(u)) location.replace(u); else history.back();
+    };
+  </script>
+</body>
+</html>

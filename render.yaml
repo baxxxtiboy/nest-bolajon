@@ -1,0 +1,61 @@
+# Render: veb-server. Baza: Postgres (DB_URL qo'lda beriladi, Render -> Environment).
+services:
+  - type: web
+    name: nest-bolajon
+    runtime: node
+    plan: free
+    region: frankfurt
+    # NODE_ENV=production bo'lganda npm dev paketlarni o'rnatmaydi, nest build esa ularga muhtoj
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm run start:prod
+    healthCheckPath: /api/v1/info
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "24"
+      - key: DB_URL
+        sync: false
+      - key: DB_SCHEMA
+        value: mashina
+      # Birinchi deploy'da jadvallar yaratiladi (migratsiya qilinmaguncha)
+      - key: DB_SYNC
+        value: "true"
+      - key: ACCESS_TOKEN_KEY
+        generateValue: true
+      - key: REFRESH_TOKEN_KEY
+        generateValue: true
+      - key: IOT_DEVICE_KEY
+        generateValue: true
+      - key: ADMIN_EMAIL
+        value: admin@mashina.uz
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: SITE_NAME
+        value: Bolajon
+      - key: PAYMENT_DEMO
+        value: "false"
+      - key: PUBLIC_URL
+        sync: false
+      - key: PAYME_CASHBOX_ID
+        sync: false
+      - key: PAYME_KEY
+        sync: false
+      - key: PAYME_TEST
+        sync: false
+      - key: CLICK_SERVICE_ID
+        sync: false
+      - key: CLICK_MERCHANT_USER_ID
+        sync: false
+      - key: CLICK_SECRET_KEY
+        sync: false
+      - key: UZUM_API_URL
+        sync: false
+      - key: UZUM_TERMINAL_ID
+        sync: false
+      - key: UZUM_API_KEY
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_ADMIN_CHAT_ID
+        sync: false

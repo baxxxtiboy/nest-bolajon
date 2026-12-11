@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Mashinadagi QR kodni skanerlash -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Yaqin mashinalar va "mashina yonidaman" tekshiruvi -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- Vaqt tugashi haqida tebranish -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+
+    <application
+        android:allowBackup="false"
+        android:icon="@drawable/belgi"
+        android:roundIcon="@drawable/belgi"
+        android:label="@string/nomi"
+        android:supportsRtl="false"
+        android:theme="@style/Mavzu"
+        android:usesCleartextTraffic="false">
+
+        <activity
+            android:name=".AsosiyActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Telefon kamerasi bilan QR skanerlansa (https://sayt/?s=BM-0001) ilova ochiladi -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="${serverHost}" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

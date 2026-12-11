@@ -1,0 +1,156 @@
+/* Mijoz ilovasi va admin panel uchun umumiy uslub */
+:root {
+  --bg: #f7f5f1;
+  --card: #ffffff;
+  --ink: #101511;
+  --ink-2: #2a332c;
+  --muted: #68736b;
+  --line: #e2e7e1;
+  --accent: #ff7a1a;
+  --accent-ink: #4a1d00;
+  --accent-soft: #fff0e3;
+  --warn: #b7791f;
+  --warn-bg: #fdf3dc;
+  --bad: #d63b3b;
+  --bad-bg: #fde6e6;
+  --info: #2563eb;
+  --info-bg: #e5edff;
+  --radius: 16px;
+  --shadow: 0 6px 24px rgb(16 21 17 / 0.1);
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+[hidden] { display: none !important; }
+h1, h2, h3 { margin: 0; line-height: 1.2; letter-spacing: -0.02em; }
+h2 { font-size: 22px; }
+h3 { font-size: 17px; }
+p { margin: 0; }
+a { color: var(--info); }
+
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.big { font-size: 28px; font-weight: 750; letter-spacing: -0.03em; }
+.mono { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; }
+.num { font-variant-numeric: tabular-nums; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.between { justify-content: space-between; }
+.grow { flex: 1; }
+.stack > * + * { margin-top: 12px; }
+.center { text-align: center; }
+.error { color: var(--bad); font-size: 14px; min-height: 1.3em; }
+.empty { padding: 32px 12px; text-align: center; color: var(--muted); }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+}
+
+/* Tugmalar */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 44px; padding: 0 18px;
+  border: 1px solid var(--line); border-radius: 12px;
+  background: var(--card); color: var(--ink);
+  font: inherit; font-weight: 600; cursor: pointer;
+  transition: transform .08s, background .15s, border-color .15s;
+  text-decoration: none; white-space: nowrap;
+}
+.btn:hover { border-color: #c9d1c8; }
+.btn:active { transform: scale(0.98); }
+.btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover { background: #15b152; }
+.btn.dark { background: var(--ink); border-color: var(--ink); color: #fff; }
+.btn.danger { color: var(--bad); }
+.btn.danger.fill { background: var(--bad); border-color: var(--bad); color: #fff; }
+.btn.ghost { background: transparent; border-color: transparent; }
+.btn.small { min-height: 34px; padding: 0 12px; font-size: 13px; border-radius: 10px; }
+.btn.block { width: 100%; }
+.btn:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid rgb(255 122 26 / .35); outline-offset: 1px;
+}
+
+/* Formalar */
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+input, select, textarea {
+  font: inherit; color: var(--ink);
+  min-height: 44px; padding: 0 14px;
+  border: 1px solid var(--line); border-radius: 12px; background: #fff;
+  width: 100%;
+}
+textarea { padding: 10px 14px; min-height: 80px; resize: vertical; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+/* Belgilar */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 9px; border-radius: 999px;
+  font-size: 12px; font-weight: 650; white-space: nowrap;
+  background: #eef0ed; color: var(--ink-2);
+}
+.badge.ok { background: var(--accent-soft); color: #0b7a36; }
+.badge.warn { background: var(--warn-bg); color: var(--warn); }
+.badge.bad { background: var(--bad-bg); color: var(--bad); }
+.badge.info { background: var(--info-bg); color: var(--info); }
+
+/* Batareya */
+.battery { display: inline-flex; align-items: center; gap: 6px; font-weight: 650; }
+.battery i {
+  position: relative; width: 26px; height: 13px;
+  border: 2px solid currentColor; border-radius: 3px; display: inline-block;
+}
+.battery i::after {
+  content: ""; position: absolute; right: -5px; top: 2px;
+  width: 2px; height: 5px; background: currentColor; border-radius: 1px;
+}
+.battery i b { position: absolute; top: 1px; bottom: 1px; left: 1px; border-radius: 1px; background: currentColor; }
+
+/* Xabar */
+.toast {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+  z-index: 2000; max-width: calc(100% - 32px);
+  background: var(--ink); color: #fff;
+  padding: 12px 18px; border-radius: 12px; box-shadow: var(--shadow);
+  font-weight: 550;
+}
+.toast.bad { background: var(--bad); }
+
+/* Modal oyna */
+.modal {
+  position: fixed; inset: 0; z-index: 1500;
+  background: rgb(16 21 17 / .45);
+  display: grid; place-items: center; padding: 16px;
+}
+.modal .card { width: min(460px, 100%); max-height: calc(100vh - 32px); overflow: auto; box-shadow: var(--shadow); }
+
+/* Xarita belgilari (Leaflet divIcon) */
+.pin {
+  width: 34px; height: 34px; border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  background: var(--accent); border: 3px solid #fff;
+  box-shadow: 0 3px 10px rgb(0 0 0 / .25);
+  display: grid; place-items: center;
+}
+.pin span { transform: rotate(45deg); font-size: 15px; line-height: 1; }
+.pin.sel { background: var(--ink); }
+.pin.warn { background: #f0b429; }
+.pin.bad { background: var(--bad); }
+.pin.info { background: var(--info); }
+.pin.grey { background: #9aa39c; }
+.me-dot {
+  width: 20px; height: 20px; border-radius: 50%;
+  background: var(--info); border: 4px solid #fff;
+  box-shadow: 0 0 0 6px rgb(37 99 235 / .2), 0 2px 6px rgb(0 0 0 / .3);
+}
+.leaflet-container { font: inherit; }

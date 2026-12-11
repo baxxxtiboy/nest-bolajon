@@ -1,0 +1,71 @@
+# android/ o'zgarganda Android APK yig'iladi va GitHub Releases'ga qo'yiladi.
+# Yuklab olish: releases/latest/download/bolajon.apk
+# Kerakli secret'lar: IMZO_PAROL (birinchi marta), keyin IMZO_B64 (kalit fayli base64).
+# Ixtiyoriy repo o'zgaruvchisi: SERVER_URL (standart: https://nest-bolajon.onrender.com)
+name: APK yig'ish
+
+on:
+  push:
+    branches: [main]
+    paths: ["android/**", ".github/workflows/apk.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Imzo kaliti
+        env:
+          IMZO_B64: ${{ secrets.IMZO_B64 }}
+          IMZO_PAROL: ${{ secrets.IMZO_PAROL }}
+        run: |
+          if [ -z "$IMZO_PAROL" ]; then echo "IMZO_PAROL secret qo'yilmagan"; exit 1; fi
+          if [ -n "$IMZO_B64" ]; then
+            echo "$IMZO_B64" | base64 -d > app/imzo.jks
+          else
+            # Birinchi marta: yangi kalit yaratiladi va pastda vaqtincha saqlanadi
+            keytool -genkeypair -keystore app/imzo.jks -alias bolajon -keyalg RSA -keysize 2048 \
+              -validity 10000 -storepass "$IMZO_PAROL" -keypass "$IMZO_PAROL" -dname "CN=Bolajon"
+            echo "YANGI_KALIT=1" >> "$GITHUB_ENV"
+          fi
+
+      - name: Yangi kalitni olib qo'yish (faqat birinchi marta)
+        if: env.YANGI_KALIT == '1'
+        uses: actions/upload-artifact@v4
+        with:
+          name: imzo-kaliti
+          path: android/app/imzo.jks
+          retention-days: 1
+
+      - name: APK yig'ish
+        env:
+          IMZO_PAROL: ${{ secrets.IMZO_PAROL }}
+          VERSIYA: ${{ github.run_number }}
+          SERVER_URL: ${{ vars.SERVER_URL }}
+        run: gradle assembleRelease --no-daemon
+
+      - name: Release'ga qo'yish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk bolajon.apk
+          gh release create "v1.${{ github.run_number }}" bolajon.apk \
+            --title "Bolajon 1.${{ github.run_number }}" \
+            --notes "Ota-onalar uchun Android ilova. Eski versiya ustidan o'rnatsa bo'ladi." --latest

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ff7a1a">
+  <title>Bolajon</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2319c35a'/%3E%3Cpath d='M9 23a3 3 0 1 0 0 .1M23 23a3 3 0 1 0 0 .1M9 23h14M20 23l-3-14h3' stroke='%23062' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <div id="map" aria-label="Mashinalar xaritasi"></div>
+
+  <header class="topbar">
+    <div class="brand"><span class="logo-dot">B</span><b id="site-name">Bolajon</b></div>
+    <span class="grow"></span>
+    <button class="chip" id="balance-btn" hidden><span>💳</span><b id="balance" class="num">0</b></button>
+    <button class="chip" id="menu-btn" hidden aria-label="Menyu">☰</button>
+    <button class="btn small dark" id="login-btn">Kirish</button>
+  </header>
+
+  <p class="hint" id="hint">📍 Joylashuvingizni o'zgartirish uchun xaritaga bosing</p>
+
+  <button class="fab" id="locate-btn" title="Mening joyim" aria-label="Mening joyim">◎</button>
+
+  <section class="sheet" id="sheet" aria-live="polite"></section>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+  <div id="modal" class="modal" hidden></div>
+
+  <script src="/vendor/leaflet/leaflet.js"></script>
+  <script src="/common.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

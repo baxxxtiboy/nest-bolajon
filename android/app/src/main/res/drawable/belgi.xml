@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ilova belgisi: to'q sariq fonda oq bolalar mashinasi -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+    <path
+        android:fillColor="#FF7A1A"
+        android:pathData="M112,0h288a112,112 0,0 1,112 112v288a112,112 0,0 1,-112 112h-288a112,112 0,0 1,-112 -112v-288a112,112 0,0 1,112 -112z" />
+    <!-- kuzov -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M120,300 L136,236 Q144,212 170,208 L206,206 L236,160 Q244,148 260,148 L324,148 Q344,148 354,166 L380,208 L392,210 Q412,214 412,236 L412,300 Q412,316 396,316 L136,316 Q120,316 120,300 Z" />
+    <!-- oyna -->
+    <path
+        android:fillColor="#FF7A1A"
+        android:pathData="M250,172 L318,172 Q328,172 334,182 L352,208 L232,208 Z" />
+    <!-- g'ildiraklar -->
+    <path
+        android:fillColor="#3A1A00"
+        android:pathData="M190,316 m-46,0 a46,46 0,1 0,92 0 a46,46 0,1 0,-92 0" />
+    <path
+        android:fillColor="#3A1A00"
+        android:pathData="M346,316 m-46,0 a46,46 0,1 0,92 0 a46,46 0,1 0,-92 0" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M190,316 m-18,0 a18,18 0,1 0,36 0 a18,18 0,1 0,-36 0" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M346,316 m-18,0 a18,18 0,1 0,36 0 a18,18 0,1 0,-36 0" />
+</vector>
