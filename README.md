@@ -8,6 +8,32 @@ tanlab hamyondan to'laydi va **mashina yoqiladi**. Vaqt tugasa mashina **o'zi o'
 - Admin panel: mashinalar, jonli sayrlar (darhol o'chirish), paketlar, o'yin maydonlari, mijozlar, to'lovlar.
 - Qurilma: ESP32 + rele (`firmware/bolajon_car/`). Kompyuterda sinash uchun simulyator ham bor.
 
+## Jonli versiya
+
+- Sayt (ota-ona ilovasi): https://nest-bolajon.onrender.com
+- Admin panel: https://nest-bolajon.onrender.com/admin/
+- **Android ilova (APK):** https://github.com/baxxxtiboy/nest-bolajon/releases/latest/download/bolajon.apk
+
+Render bepul tarifda server 15 daqiqa so'rov bo'lmasa uxlaydi — birinchi ochilish ~1 daqiqa.
+
+## Android ilova
+
+`android/` — kutubxonasiz Kotlin ilova: WebView ichida saytni ochadi va unga
+kamera (QR skaner), joylashuv va tebranish ruxsatlarini beradi. Telefon kamerasi bilan
+mashinadagi QR (`https://nest-bolajon.onrender.com/?s=BM-0001`) skanerlansa, ilova shu mashina bilan ochiladi.
+Internet yo'q bo'lsa — "Qayta urinish" sahifasi.
+
+APK kompyuterda emas, **GitHub Actions**'da yig'iladi (`.github/workflows/apk.yml`): `android/` o'zgarsa
+yangi Release chiqadi, versiya raqami oshadi va yangi APK eskisining ustiga o'rnatiladi.
+Imzo kaliti GitHub secret'larida (`IMZO_B64`, `IMZO_PAROL`). Boshqa serverga ulash uchun repo
+o'zgaruvchisi `SERVER_URL` ni qo'ying.
+
+## Mashinalar uchun QR kodlar
+
+```bash
+npm run qr -- BM-0001 BM-0010      # qr-kodlar.html -> brauzerda ochib Ctrl+P
+```
+
 ## Ishga tushirish
 
 ```bash
@@ -121,7 +147,9 @@ admin: `GET /admin/card-payments`, `POST /admin/card-payments/:id/recheck`.
 - **Merchant kalitlari.** Karta to'lovi kodi tayyor, lekin Payme/Click/Uzum kalitlari
   berilmaguncha mijozga ko'rinmaydi. `PAYMENT_DEMO=true` bo'lsa ota-ona hamyonni sinov
   tariqasida o'zi to'ldiradi.
-- Native mobil ilova (hozir telefon brauzerida ishlaydigan veb-ilova).
+- Android ilova haqiqiy telefonda hali sinalmagan (APK yig'ilgan, server bilan ishlashi tekshirilgan).
+- iPhone ilovasi yo'q (iPhone'da sayt brauzerda ishlaydi).
+- Live'da `REQUIRE_ONLINE=false` — haqiqiy qurilmalar o'rnatilgach Render'da `true` qiling.
 
 ## Deploy (Render)
 

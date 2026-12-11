@@ -58,3 +58,4 @@ report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 # SQLite baza
 *.sqlite
 *.sqlite-*
+qr-kodlar.html
