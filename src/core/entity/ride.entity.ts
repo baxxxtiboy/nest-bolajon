@@ -6,7 +6,7 @@ import { CarEntity } from './car.entity';
 import { UserEntity } from './user.entity';
 
 // Bitta "sayr": ota-ona paket sotib oladi, mashina ends_at gacha yoqiq.
-@Entity('rides')
+@Entity('bolajon_rides')
 export class RideEntity extends BaseEntity {
   @Index()
   @Column({ type: 'simple-enum', enum: RideStatus, default: RideStatus.ACTIVE })

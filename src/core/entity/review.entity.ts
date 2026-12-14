@@ -6,7 +6,7 @@ import { RideEntity } from './ride.entity';
 import { UserEntity } from './user.entity';
 
 // Ota-onaning sharhi: tugagan har bir sayrga bitta baho (1-5) va ixtiyoriy izoh.
-@Entity('reviews')
+@Entity('bolajon_reviews')
 export class ReviewEntity extends BaseEntity {
   @Column({ type: 'int' })
   rating: number;

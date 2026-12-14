@@ -3,7 +3,7 @@ import { BaseEntity } from './base.entity';
 
 // Parkovka hududi (doira). Faol hudud bo'lsa, safarni faqat shu
 // hududlar ichida tugatish mumkin. Hudud yo'q bo'lsa - hamma joyda.
-@Entity('zones')
+@Entity('bolajon_zones')
 export class ZoneEntity extends BaseEntity {
   @Column()
   name: string;

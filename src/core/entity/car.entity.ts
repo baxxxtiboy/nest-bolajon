@@ -2,7 +2,7 @@ import { Column, Entity, Index } from 'typeorm';
 import { CarStatus } from '../../common/enum';
 import { BaseEntity, dateType } from './base.entity';
 
-@Entity('cars')
+@Entity('bolajon_cars')
 export class CarEntity extends BaseEntity {
   // Mashinadagi QR kod / raqam, masalan "BM-0001"
   @Column({ unique: true })

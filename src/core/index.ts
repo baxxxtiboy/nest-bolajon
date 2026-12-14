@@ -22,6 +22,9 @@ export {
   ZoneEntity,
 };
 
+// Baza samokat bilan umumiy (bitta sxema): users, transactions, cards, card_payments,
+// promo_codes, promo_uses - ikkala loyihada bir xil, ularni o'zgartirmang!
+// Faqat Bolajonniki 'bolajon_' bilan boshlanadi (bolajon_cars, bolajon_rides ...).
 // Yangi jadval qo'shsangiz, shu ro'yxatga ham yozing
 export const entities = [
   UserEntity,
