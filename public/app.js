@@ -10,7 +10,7 @@ const api = createApi({
     S.reservation = null;
     renderTop();
     render();
-    goLogin();
+    // Login sahifasiga darhol otmaymiz: mashinani ijaraga olmoqchi bo'lganda so'raladi
   },
 });
 
@@ -92,9 +92,11 @@ function needLogin() {
 
 // Alohida kirish sahifasi (/login). Tanlangan mashina bo'lsa, kirgach unga qaytadi.
 function goLogin(mode) {
-  const next = S.selected?.code
-    ? '/?s=' + encodeURIComponent(S.selected.code)
-    : location.pathname + location.search;
+  // Tanlangan mashina va paket saqlanadi: kirgach shu joyga qaytadi
+  const back = new URLSearchParams();
+  if (S.selected?.code) back.set('s', S.selected.code);
+  if (S.selected?.code && S.pkg) back.set('p', S.pkg);
+  const next = back.size ? '/?' + back : location.pathname + location.search;
   const q = new URLSearchParams({ next });
   if (mode) q.set('mode', mode);
   location.href = '/login?' + q;
@@ -422,8 +424,12 @@ async function scanQr() {
 
 // Telefonning oddiy kamerasi QR'dagi havolani ochsa: /?s=BM-0001
 async function openFromLink() {
-  const code = new URLSearchParams(location.search).get('s');
+  const q = new URLSearchParams(location.search);
+  const code = q.get('s');
   if (!code) return;
+  // Login'dan qaytganda tanlangan paket (?p=...)
+  if (q.get('p') && S.packages.some((p) => p.id === q.get('p')))
+    S.pkg = q.get('p');
   history.replaceState(null, '', location.pathname);
   await guard(() => findCar(code));
 }
@@ -440,7 +446,8 @@ function startBlock(code, canStart) {
   return `
       ${pkgPicker()}
       <label class="check"><input type="checkbox" id="safe-ok"> Bolam mashinada o‘tirdi, men yonidaman</label>
-      <button class="btn primary block" id="start-btn" ${canStart ? '' : 'disabled'}>🚗 Yoqish${p ? ' — ' + money(p.price) : ''}</button>`;
+      <button class="btn primary block" id="start-btn" ${canStart ? '' : 'disabled'}>🚗 Yoqish${p ? ' — ' + money(p.price) : ''}</button>
+      ${S.user ? '' : '<p class="small muted" style="text-align:center;margin:6px 0 0">Yoqish uchun akkauntga kirasiz — 1 daqiqa</p>'}`;
 }
 
 function bindStart(code, rerender) {
@@ -746,7 +753,6 @@ function finishRide() {
 
 function renderTop() {
   const logged = Boolean(S.user);
-  $('#login-btn').hidden = logged;
   $('#balance-btn').hidden = !logged;
   $('#menu-btn').hidden = !logged;
   if (logged) {
@@ -758,7 +764,6 @@ function renderTop() {
   }
 }
 
-$('#login-btn').onclick = () => goLogin();
 $('#balance-btn').onclick = () => openWallet();
 $('#menu-btn').onclick = (e) => {
   e.stopPropagation();

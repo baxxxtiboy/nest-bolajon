@@ -33,9 +33,12 @@ function setMode(m) {
     b.setAttribute('aria-selected', String(b.dataset.m === mode));
   });
   $('#auth-title').textContent = reg ? 'Akkaunt ochish' : 'Xush kelibsiz!';
-  $('#auth-sub').textContent = reg
-    ? "Bir daqiqada ro'yxatdan o'ting"
-    : 'Akkauntingizga kiring';
+  const car = new URLSearchParams(safeNext().split('?')[1] || '').get('s');
+  $('#auth-sub').textContent = car
+    ? `${car} mashinasini yoqish uchun ${reg ? "ro'yxatdan o'ting" : 'akkauntingizga kiring'}`
+    : reg
+      ? "Bir daqiqada ro'yxatdan o'ting"
+      : 'Akkauntingizga kiring';
   $('#submit').textContent = reg ? 'Akkaunt ochish' : 'Kirish';
   $('#f-name').required = reg;
   $('#f-pass').autocomplete = reg ? 'new-password' : 'current-password';
@@ -54,6 +57,7 @@ $('#eye').onclick = (e) => {
 
 // "Kirmasdan ko'rish" ham qaytish manziliga olib boradi
 $('.skip').href = safeNext();
+if (/[?&]s=/.test(safeNext())) $('.skip').textContent = '← Orqaga, mashinaga';
 
 form.onsubmit = async (e) => {
   e.preventDefault();
