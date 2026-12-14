@@ -1,5 +1,6 @@
 import { CardEntity, CardPaymentEntity } from './entity/card.entity';
 import { PromoCodeEntity, PromoUseEntity } from './entity/promo.entity';
+import { ReviewEntity } from './entity/review.entity';
 import { RideEntity } from './entity/ride.entity';
 import { CarEntity } from './entity/car.entity';
 import { TariffEntity } from './entity/tariff.entity';
@@ -12,6 +13,7 @@ export {
   CardPaymentEntity,
   PromoCodeEntity,
   PromoUseEntity,
+  ReviewEntity,
   RideEntity,
   CarEntity,
   TariffEntity,
@@ -32,4 +34,5 @@ export const entities = [
   PromoUseEntity,
   CardEntity,
   CardPaymentEntity,
+  ReviewEntity,
 ];

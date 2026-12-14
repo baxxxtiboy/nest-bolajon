@@ -11,6 +11,7 @@ import { AdminModule } from './admin/admin.module';
 import { AuthModule } from './auth/auth.module';
 import { KeepAliveService } from './keep-alive.service';
 import { CardModule } from './card/card.module';
+import { ReviewModule } from './review/review.module';
 import { RideModule } from './ride/ride.module';
 import { CarModule } from './car/car.module';
 import { TariffModule } from './tariff/tariff.module';
@@ -35,6 +36,7 @@ import { ZoneModule } from './zone/zone.module';
     WalletModule,
     CardModule,
     RideModule,
+    ReviewModule,
     AdminModule,
   ],
   // Tartib muhim: avval limit, keyin token (JWT), keyin rol

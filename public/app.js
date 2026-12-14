@@ -288,9 +288,11 @@ function renderIdle() {
         <button class="btn dark">Topish</button>
       </form>
       ${packageLine()}
+      ${ratingLine()}
       ${apkLink()}
     </div>`;
   $('#scan-btn').onclick = scanQr;
+  $('#rating-btn')?.addEventListener('click', openReviews);
   $('#code-form').onsubmit = (e) => {
     e.preventDefault();
     guard(() => findCar(new FormData(e.target).get('code')));
@@ -592,11 +594,116 @@ function renderReceipt() {
         <div class="row total"><span>To‘landi</span><span class="num">${money(r.cost)}</span></div>
       </div>
       ${r.admin_note ? `<p class="small muted">Operator izohi: ${esc(r.admin_note)}</p>` : ''}
-      <button class="btn primary block" id="done-btn">Yaxshi</button>
+      ${reviewBox(r)}
+      <button class="btn ${r.reviewed ? 'primary' : ''} block" id="done-btn">Yaxshi</button>
     </div>`;
+  bindReview(r);
   $('#done-btn').onclick = () => {
     S.receipt = null;
     render();
+  };
+}
+
+// ---------- Sharhlar ----------
+
+const starsText = (n) => '★'.repeat(n) + '☆'.repeat(5 - n);
+const avgText = (n) => String(n).replace('.', ',');
+
+// Asosiy ekrandagi umumiy baho (sharh bo'lmasa ko'rinmaydi)
+function ratingLine() {
+  const s = S.rating;
+  if (!s?.count) return '';
+  return `<button type="button" class="rating-line" id="rating-btn">
+      <span class="stars" aria-hidden="true">${starsText(Math.round(s.average))}</span>
+      <b>${avgText(s.average)}</b>
+      <span class="muted">· ${s.count} ta sharh — o‘qish</span>
+    </button>`;
+}
+
+async function loadRating() {
+  S.rating = (await api.get('/reviews?limit=1')).summary;
+}
+
+function openReviews() {
+  modal(
+    `<div class="row between"><h2>Ota-onalar fikri</h2><button class="btn small ghost" data-close aria-label="Yopish">✕</button></div>
+     <div id="review-list" class="list"><p class="empty">Yuklanmoqda…</p></div>`,
+  );
+  guard(async () => {
+    const res = await api.get('/reviews?limit=30');
+    const s = res.summary;
+    $('#review-list').innerHTML = res.data.length
+      ? `<p class="rating-big"><span class="stars">${starsText(Math.round(s.average))}</span> <b>${avgText(s.average)}</b> <span class="muted small">/ 5 · ${s.count} ta sharh</span></p>` +
+        res.data
+          .map(
+            (r) => `<div class="review">
+              <div class="row between"><b>${esc(r.name)}</b><span class="stars small" aria-label="${r.rating} yulduz">${starsText(r.rating)}</span></div>
+              ${r.comment ? `<p>${esc(r.comment)}</p>` : ''}
+              <div class="small muted">${dateTime(r.created_at)}${r.car ? ' · ' + esc(r.car) : ''}</div>
+            </div>`,
+          )
+          .join('')
+      : '<p class="empty">Hali sharh yo‘q</p>';
+  });
+}
+
+// Chek ostidagi baho berish bloki
+function reviewBox(r) {
+  if (r.reviewed)
+    return '<p class="review-thanks">Rahmat! Fikringiz boshqa ota-onalarga yordam beradi 💛</p>';
+  const btns = [1, 2, 3, 4, 5]
+    .map(
+      (n) =>
+        `<button type="button" role="radio" aria-checked="false" data-star="${n}" aria-label="${n} yulduz">★</button>`,
+    )
+    .join('');
+  return `<div class="review-box stack">
+      <b>Bolangizga yoqdimi?</b>
+      <div class="star-pick" role="radiogroup" aria-label="Baho">${btns}</div>
+      <div id="review-more" hidden class="stack">
+        <textarea id="review-text" rows="2" maxlength="500" placeholder="Izoh (ixtiyoriy): nima yoqdi, nimani yaxshilash kerak?"></textarea>
+        <button type="button" class="btn primary block" id="review-send">Baho yuborish</button>
+      </div>
+    </div>`;
+}
+
+function bindReview(r) {
+  if (r.reviewed) return;
+  let rating = 0;
+  const btns = $$('[data-star]');
+  btns.forEach((b) => {
+    b.onclick = () => {
+      rating = Number(b.dataset.star);
+      btns.forEach((x) => {
+        const n = Number(x.dataset.star);
+        x.classList.toggle('on', n <= rating);
+        x.setAttribute('aria-checked', String(n === rating));
+      });
+      $('#review-more').hidden = false;
+    };
+  });
+  $('#review-send').onclick = async (e) => {
+    const btn = e.currentTarget;
+    if (!rating) return;
+    btn.disabled = true;
+    try {
+      const comment = $('#review-text').value.trim();
+      await api.post(
+        `/rides/${r.id}/review`,
+        comment ? { rating, comment } : { rating },
+      );
+      r.reviewed = true;
+      toast('Rahmat! ⭐');
+      guard(loadRating);
+      render();
+    } catch (ex) {
+      // Avval baho berilgan bo'lsa - qayta so'ramaymiz
+      if (/berilgan/.test(ex.message)) {
+        r.reviewed = true;
+        render();
+      } else toast(ex.message, true);
+      btn.disabled = false;
+    }
   };
 }
 
@@ -1183,6 +1290,7 @@ async function boot() {
   });
   hideSplash();
   guard(loadZones);
+  guard(loadRating).then(() => !S.selected && !S.ride && render());
   if (await api.refresh()) await guard(afterLogin);
   // Ro'yxatdan o'tib qaytgan bo'lsa (/login -> /?welcome=1)
   const q = new URLSearchParams(location.search);

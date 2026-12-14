@@ -7,6 +7,7 @@ import { RideService } from '../src/api/ride/ride.service';
 import { Application } from '../src/api/app.service';
 import { config } from '../src/config';
 import { RideEntity, CarEntity } from '../src/core';
+import { RideStatus } from '../src/common/enum';
 
 const MIN = 60_000;
 const DEVICE_KEY = 'test-device-key-123';
@@ -634,6 +635,64 @@ describe('Bolajon', () => {
         role: 'admin',
       }).expect(403);
       await send('get', 'admin/rides', admin).expect(200);
+    });
+  });
+
+  describe('Sharhlar', () => {
+    it('faqat o`z tugagan sayriga, bir marta baho beradi', async () => {
+      await send('post', `rides/${rideId}/review`, undefined, {
+        rating: 5,
+      }).expect(401);
+      await send('post', `rides/${rideId}/review`, vali, {
+        rating: 5,
+      }).expect(404); // boshqaning sayri
+      await send('post', `rides/${rideId}/review`, ali, {
+        rating: 6,
+      }).expect(400);
+
+      await repo(RideEntity).update(rideId, { status: RideStatus.ACTIVE });
+      await send('post', `rides/${rideId}/review`, ali, {
+        rating: 5,
+      }).expect(400); // hali tugamagan
+      await repo(RideEntity).update(rideId, { status: RideStatus.FINISHED });
+
+      const r = await send('post', `rides/${rideId}/review`, ali, {
+        rating: 4,
+        comment: '  Bolam juda xursand!  ',
+      }).expect(201);
+      expect(r.body.data).toMatchObject({
+        rating: 4,
+        comment: 'Bolam juda xursand!',
+      });
+      await send('post', `rides/${rideId}/review`, ali, {
+        rating: 5,
+      }).expect(409);
+    });
+
+    it('saytda ko`rinadi, admin yashirsa - yo`qoladi', async () => {
+      const pub = await send('get', 'reviews').expect(200);
+      expect(pub.body.summary).toEqual({ count: 1, average: 4 });
+      expect(pub.body.data[0]).toMatchObject({
+        rating: 4,
+        name: 'Test',
+        car: 'BM-0001',
+      });
+      expect(pub.body.data[0].email).toBeUndefined();
+
+      await send('get', 'admin/reviews', ali).expect(403);
+      const adm = await send('get', 'admin/reviews', superAdmin).expect(200);
+      const id = adm.body.data[0].id;
+      expect(adm.body.data[0].user.email).toBe('ali@test.uz');
+
+      await send('patch', `admin/reviews/${id}`, superAdmin, {
+        is_hidden: true,
+      }).expect(200);
+      const after = await send('get', 'reviews').expect(200);
+      expect(after.body.data).toEqual([]);
+      expect(after.body.summary).toEqual({ count: 0, average: null });
+
+      await send('delete', `admin/reviews/${id}`, superAdmin).expect(200);
+      await send('delete', `admin/reviews/${id}`, superAdmin).expect(404);
     });
   });
 

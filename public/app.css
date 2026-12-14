@@ -133,3 +133,28 @@ body { overflow: hidden; }
 .countdown.ending .timer, .countdown.ending #t-warn { color: var(--bad); font-weight: 650; }
 .countdown.ending .bar i { background: var(--bad); }
 .big-btn { padding-block: 16px; font-size: 17px; }
+
+/* Sharhlar */
+.stars { color: #e8a400; letter-spacing: 1px; }
+.rating-line {
+  display: flex; align-items: center; gap: 6px; width: 100%;
+  border: 1px solid var(--line); background: var(--card); border-radius: 12px;
+  padding: 10px 12px; font: inherit; cursor: pointer; text-align: left;
+}
+.rating-line:hover { border-color: var(--accent); }
+.rating-big { font-size: 20px; margin: 0 0 8px; }
+.review { padding: 12px 0; border-top: 1px solid var(--line); }
+.review p { margin: 6px 0; }
+.review-box { background: var(--accent-soft); border-radius: 14px; padding: 14px; text-align: center; }
+.star-pick { display: flex; justify-content: center; gap: 6px; }
+.star-pick button {
+  font-size: 34px; line-height: 1; border: 0; background: none; cursor: pointer;
+  color: #d9d2c7; padding: 2px 4px; transition: transform .12s, color .12s;
+}
+.star-pick button.on { color: #e8a400; }
+.star-pick button:active { transform: scale(1.2); }
+.review-box textarea {
+  width: 100%; box-sizing: border-box; font: inherit; border: 1px solid var(--line);
+  border-radius: 10px; padding: 10px; resize: vertical;
+}
+.review-thanks { text-align: center; color: var(--ink-2); margin: 0; }

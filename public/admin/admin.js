@@ -19,7 +19,11 @@ const CAR_STATUS = {
   maintenance: ['Ta’mirda', 'bad', 'bad'],
   offline: ['O‘chiq', '', 'grey'],
 };
-const FINISH = { time_up: 'vaqt tugadi', parent: 'ota-ona tugatdi', admin: 'operator' };
+const FINISH = {
+  time_up: 'vaqt tugadi',
+  parent: 'ota-ona tugatdi',
+  admin: 'operator',
+};
 const RIDE_STATUS = {
   active: ['Yoqiq', 'ok'],
   paused: ['To‘xtatilgan', 'warn'],
@@ -140,6 +144,7 @@ const TABS = {
   tariffs: ['Paketlar', loadTariffs],
   zones: ['Parkovka hududlari', loadZones],
   promos: ['Promokodlar', loadPromos],
+  reviews: ['Sharhlar', loadReviews],
   payments: ["Karta to'lovlari", loadPayments],
   users: ['Mijozlar va adminlar', loadUsers],
 };
@@ -270,9 +275,7 @@ async function loadMap() {
   for (const s of cars.data) {
     points.push([s.lat, s.lng]);
     L.marker([s.lat, s.lng], { icon: pinIcon(CAR_STATUS[s.status]?.[2]) })
-      .bindTooltip(
-        `${s.code} · ${s.battery}% · ${CAR_STATUS[s.status]?.[0]}`,
-      )
+      .bindTooltip(`${s.code} · ${s.battery}% · ${CAR_STATUS[s.status]?.[0]}`)
       .on('click', () => carForm(s))
       .addTo(adminMap);
   }
@@ -429,7 +432,11 @@ async function loadRides() {
       const minutes =
         `${r.minutes} daq` +
         (r.extensions ? ` (+${r.extensions})` : '') +
-        (open ? ` · ${left} daq qoldi` : FINISH[r.finish_reason] ? ` · ${FINISH[r.finish_reason]}` : '');
+        (open
+          ? ` · ${left} daq qoldi`
+          : FINISH[r.finish_reason]
+            ? ` · ${FINISH[r.finish_reason]}`
+            : '');
       return `<tr>
         <td class="small">${dateTime(r.started_at)}</td>
         <td><b>${esc(r.user?.full_name)}</b><div class="small muted">${esc(r.user?.email)}${r.user?.phone ? ' · ' + esc(r.user.phone) : ''}</div></td>
@@ -687,6 +694,50 @@ async function loadPromos() {
       (b.onclick = () =>
         confirm('Promokod butunlay o‘chirilsinmi?') &&
         act(() => api.del('/admin/promos/' + b.dataset.del), 'O‘chirildi')),
+  );
+  renderPager(res);
+}
+
+const stars = (n) => '★'.repeat(n) + '☆'.repeat(5 - n);
+
+async function loadReviews() {
+  toolbar.innerHTML = '';
+  const res = await api.get(
+    `/admin/reviews?${qs({ page: state.page, limit: PAGE })}`,
+  );
+  const s = res.summary;
+  toolbar.innerHTML = `<span class="small muted">O‘rtacha baho: <b>${s.average ?? '—'}</b> ⭐ · saytdagi sharhlar: <b>${s.count}</b></span>`;
+  view.innerHTML = table(
+    ['Baho', 'Izoh', 'Ota-ona', 'Mashina', 'Sana', 'Holat', ''],
+    res.data.map(
+      (r) => `<tr>
+        <td style="color:#e8a400;white-space:nowrap" aria-label="${r.rating} yulduz">${stars(r.rating)}</td>
+        <td>${r.comment ? esc(r.comment) : '<span class="muted">—</span>'}</td>
+        <td class="small">${esc(r.user?.full_name ?? '')}<br><span class="muted">${esc(r.user?.email ?? '')}</span></td>
+        <td class="mono">${esc(r.car ?? '')}</td>
+        <td class="small">${dateTime(r.created_at)}</td>
+        <td>${r.is_hidden ? badge('Yashirin') : badge('Saytda', 'ok')}</td>
+        <td class="actions">
+          <button class="btn small" data-hide="${r.id}">${r.is_hidden ? 'Ko‘rsatish' : 'Yashirish'}</button>
+          <button class="btn small danger" data-del="${r.id}" aria-label="O‘chirib tashlash">✕</button>
+        </td>
+      </tr>`,
+    ),
+    'Hali sharh yo‘q. Ota-onalar sayr tugagach baho qoldiradi.',
+  );
+  $$('[data-hide]', view).forEach((b) => {
+    const r = res.data.find((x) => x.id === b.dataset.hide);
+    b.onclick = () =>
+      act(
+        () => api.patch('/admin/reviews/' + r.id, { is_hidden: !r.is_hidden }),
+        'Saqlandi',
+      );
+  });
+  $$('[data-del]', view).forEach(
+    (b) =>
+      (b.onclick = () =>
+        confirm('Sharh butunlay o‘chirilsinmi?') &&
+        act(() => api.del('/admin/reviews/' + b.dataset.del), 'O‘chirildi')),
   );
   renderPager(res);
 }
