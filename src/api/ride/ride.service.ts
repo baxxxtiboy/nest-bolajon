@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 import type { OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
+import { Subject } from 'rxjs';
 import { In, LessThanOrEqual, Repository } from 'typeorm';
 import {
   CarStatus,
@@ -47,6 +48,9 @@ export class RideService implements OnModuleInit, OnModuleDestroy {
   private readonly log = new Logger('Ride');
   private timer?: NodeJS.Timeout;
   private expiring = false;
+
+  // Sayr holati o'zgargan mashina id si (pult va qurilmaga darhol yetkaziladi)
+  readonly changes = new Subject<string>();
 
   constructor(
     @InjectRepository(RideEntity)
@@ -163,6 +167,7 @@ export class RideService implements OnModuleInit, OnModuleDestroy {
       }
       return saved;
     });
+    this.changes.next(car.id);
     return successRes(await this.view(ride.id), 201);
   }
 
@@ -220,7 +225,9 @@ export class RideService implements OnModuleInit, OnModuleDestroy {
         });
       }
     });
-    return successRes(await this.view(id));
+    const view = await this.view(id);
+    this.changes.next(view.car_id);
+    return successRes(view);
   }
 
   // Motorni darhol to'xtatish (xavfsizlik). Vaqt davom etadi.
@@ -233,6 +240,7 @@ export class RideService implements OnModuleInit, OnModuleDestroy {
     if (!res.affected) {
       throw new ConflictException('Mashina allaqachon to`xtagan');
     }
+    this.changes.next(ride.car_id);
     return successRes(await this.view(id));
   }
 
@@ -243,6 +251,7 @@ export class RideService implements OnModuleInit, OnModuleDestroy {
       { status: RideStatus.ACTIVE },
     );
     if (!res.affected) throw new ConflictException('Mashina to`xtatilmagan');
+    this.changes.next(ride.car_id);
     return successRes(await this.view(id));
   }
 
@@ -288,6 +297,24 @@ export class RideService implements OnModuleInit, OnModuleDestroy {
       return { on: false, seconds_left: 0 };
     }
     return { on: ride.status === RideStatus.ACTIVE, seconds_left: left };
+  }
+
+  // Pult uchun: odamning ochiq sayri
+  openRideOf(userId: string) {
+    return this.rideRepo.findOneBy({ user_id: userId, status: In(OPEN_RIDE) });
+  }
+
+  // Pult uchun: mashinadagi sayr holati
+  async liveState(carId: string) {
+    const ride = await this.rideRepo.findOneBy({
+      car_id: carId,
+      status: In(OPEN_RIDE),
+    });
+    return {
+      rideId: ride?.id ?? null,
+      on: ride?.status === RideStatus.ACTIVE,
+      endsAt: ride?.ends_at.getTime() ?? 0,
+    };
   }
 
   // Vaqti tugagan sayrlarni yopadi (har 5 soniyada va o'qishlarda)
@@ -421,6 +448,8 @@ export class RideService implements OnModuleInit, OnModuleDestroy {
         status: lowBattery ? CarStatus.MAINTENANCE : CarStatus.AVAILABLE,
       });
     });
+
+    this.changes.next(ride.car_id);
 
     if (lowBattery) {
       void this.notify.admin(

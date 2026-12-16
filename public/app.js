@@ -29,6 +29,15 @@ const S = {
   following: false, // GPS'ni kuzatyapmizmi
 };
 
+// Pult: mashinani telefondan haydash (pult.js)
+const pult = createPult({
+  api,
+  ride: () => S.ride,
+  left: () => (S.ride ? secondsLeft(S.ride) : 0),
+  action: (name) => rideAction(name),
+  onClose: () => render(),
+});
+
 const map = createMap('map');
 const layers = {
   cars: L.layerGroup().addTo(map),
@@ -237,6 +246,7 @@ new ResizeObserver(() =>
 ).observe(sheet);
 
 function render() {
+  pult.sync();
   if (S.ride) return renderRide();
   if (S.receipt) return renderReceipt();
   if (S.reservation) return renderReserved();
@@ -556,9 +566,11 @@ function renderRide() {
         <div class="fact"><span>To‘landi</span><b>${money(r.cost)}</b></div>
         <div class="fact"><span>Masofa</span><b>${meters(r.distance_m)}</b></div>
       </div>
+      <button class="btn primary block big-btn" id="pult-btn">🎮 Pultni ochish</button>
+      ${pult.parked() ? '<p class="small" style="color:var(--warn)">Pult yopiq, mashina turibdi. Bola o‘zi haydashi uchun pultda “Bolam haydaydi”ni tanlang.</p>' : ''}
       ${
         paused
-          ? '<button class="btn primary block" id="resume-btn">▶ Qayta yoqish</button>'
+          ? '<button class="btn block" id="resume-btn">▶ Qayta yoqish</button>'
           : '<button class="btn danger block big-btn" id="pause-btn">⏹ Mashinani to‘xtatish</button>'
       }
       <div class="row">
@@ -566,6 +578,7 @@ function renderRide() {
         <button class="btn dark grow" id="finish-btn">Tugatish</button>
       </div>
     </div>`;
+  $('#pult-btn').onclick = () => pult.open();
   if (paused) $('#resume-btn').onclick = () => rideAction('resume');
   else $('#pause-btn').onclick = () => rideAction('pause');
   $('#extend-btn').onclick = openExtend;
@@ -758,6 +771,7 @@ function tick() {
       if (el) el.textContent = v;
     };
     set('#t-left', clock(left));
+    pult.tick(left);
     const bar = $('#t-bar');
     if (bar) bar.style.width = Math.min(100, (left / total) * 100) + '%';
     const box = $('#t-box');
@@ -826,13 +840,15 @@ function startRide(code) {
     S.selected = null;
     S.reservation = null;
     toast('Mashina yoqildi. Bolangiz maza qilsin! 🚗');
+    render();
+    pult.open(true); // ijaradan keyin darhol pultga o'tamiz
     await Promise.all([loadMe(), loadNearby()]);
     render();
   });
 }
 
 function rideAction(action) {
-  guard(async () => {
+  return guard(async () => {
     setRide((await api.post(`/rides/${S.ride.id}/${action}`)).data);
     toast(action === 'pause' ? 'Mashina to‘xtatildi' : 'Mashina qayta yoqildi');
     render();
@@ -1305,6 +1321,7 @@ async function boot() {
   handlePaymentReturn();
   await guard(loadNearby);
   render();
+  if (S.ride) pult.open(); // sayr davom etyapti: pultga qaytamiz
   await openFromLink();
 
   // Joylashuvga ruxsat oldin berilgan bo'lsa - darhol GPS

@@ -42,7 +42,7 @@ npm run qr -- BM-0001 BM-0010      # qr-kodlar.html -> brauzerda ochib Ctrl+P
 npm install
 cp .env.example .env     # kalitlarni to'ldiring (izohlar ichida)
 npm run start:dev
-npm test                 # 47 ta e2e test
+npm test                 # 54 ta e2e test
 ```
 
 - Ota-ona ilovasi: http://localhost:3000/ (telefon uchun, xarita)
@@ -97,26 +97,39 @@ yechiladi, bitta mashinani ikki kishi ololmaydi.
 
 Adminlarni faqat bosh admin (`.env` dagi `ADMIN_EMAIL`) yaratadi.
 
-## Mashina qurilmasi (ESP32 + rele)
+## Pult: mashinani telefondan haydash
 
-Sxema va kod: `firmware/bolajon_car/bolajon_car.ino` (Arduino IDE, ESP32 board, ArduinoJson).
-Rele akkumulyator va mashina kontrolleri orasiga qo'yiladi; ESP32 12V→5V DC-DC dan quvvatlanadi.
+Ijara boshlangach ilova o'zi **pult** ekraniga o'tadi: joystik (oldinga/orqaga, burilish),
+tezlik (Sekin/Tez) va katta **STOP**. Ota-ona istalgan payt tanlaydi:
 
-Qurilma har 3 soniyada yuboradi va javobda buyruq oladi:
+- **🎮 Men haydayman** — mashina faqat joystikka bo'ysunadi, pedal ishlamaydi;
+- **🧒 Bolam haydaydi** — bola pedal bilan haydaydi, ota-onada STOP qoladi.
 
-```http
-POST /api/v1/iot/telemetry
-X-Device-Key: <IOT_DEVICE_KEY>
+Kompyuterda: strelkalar yoki WASD, probel — STOP. Kod: `public/pult.js`, `src/api/drive/`.
 
-{ "code": "BM-0001", "battery": 87 }          // GPS moduli bo'lsa: "lat", "lng" ham
+**Xavfsizlik:** barmoq olinsa, telefon qulflansa, ilovadan chiqilsa — to'xtaydi. Qurilma 0,5 soniya
+buyruq olmasa o'zi to'xtaydi. Tezlikni server cheklaydi (`DRIVE_MAX_SPEED`, standart 60%), orqaga ikki
+barobar sekin. Bitta mashinani bir vaqtda bitta telefon boshqaradi.
 
-→ { "data": { "on": true, "seconds_left": 534 } }
-```
+WebSocket:
 
-**Xavfsizlik:** qurilma yoqilganda doim o'chiq. Internet uzilsa ham oxirgi
-`seconds_left` ni o'zi sanaydi va vaqt tugaganda mashinani o'chiradi. 1 daqiqa qolganda
-buzzer signal beradi. Production'da qurilma 60 soniya signal bermasa, ota-ona u mashinani
-yoqa olmaydi (pul yechilmaydi) — `REQUIRE_ONLINE`, `OFFLINE_AFTER_SEC`.
+| Yo'l | Kim | Xabarlar |
+|---|---|---|
+| `/ws/drive` | ota-ona | `{t:'auth',token,ride}`, `{t:'remote',on}`, `{t:'d',x,y}` (±100), `{t:'p',n}` |
+| `/ws/device?code=BM-0001&drive=1` | qurilma (`X-Device-Key`) | yuboradi `{t:'tel',battery,lat?,lng?}`; oladi `{t:'state',on,seconds_left,remote}`, `{t:'d',x,y}` |
+
+## Mashina qurilmasi (ESP32)
+
+Sxema va kod: `firmware/bolajon_car/bolajon_car.ino` (kutubxonalar: ArduinoJson, WebSockets).
+
+- `HAS_DRIVE = true`: ikkita BTS7960 (yurish va rul motori) + rele + saqlagich. Pult to'liq ishlaydi.
+  Mashinada **rul motori** bo'lishi shart (pultli bolalar mashinalarida odatda bor).
+- `HAS_DRIVE = false`: faqat rele. Mashina yoqiladi/o'chadi, pultda faqat STOP ishlaydi.
+
+Qurilma internet uzilsa ham qolgan vaqtni o'zi sanaydi va vaqtida o'chadi. Birinchi sinovda
+g'ildiraklar **yerdan ko'tarilgan** bo'lsin. Eski `POST /api/v1/iot/telemetry` (har 3 soniyada so'rash)
+ham ishlaydi. Production'da qurilma 60 soniya signal bermasa, ota-ona mashinani yoqa olmaydi
+(pul yechilmaydi) — `REQUIRE_ONLINE`, `OFFLINE_AFTER_SEC`.
 
 ## Karta ulash va to'lov (Payme, Click, Uzum)
 
@@ -143,7 +156,7 @@ admin: `GET /admin/card-payments`, `POST /admin/card-payments/:id/recheck`.
 
 ## Hali yo'q narsalar
 
-- **Haqiqiy qurilma sinovi.** Firmware yozilgan, lekin haqiqiy ESP32 va mashinada sinalmagan
+- **Haqiqiy qurilma sinovi.** Firmware (pult bilan) yozilgan, lekin haqiqiy ESP32 va mashinada sinalmagan
   (kompyuterda simulyator bilan sinalgan). Rele toki mashina motoriga mos bo'lsin (odatda 30A+).
 - **Har bir qurilmaga alohida kalit.** Hozir hamma qurilma bitta `IOT_DEVICE_KEY` bilan kiradi.
 - **Merchant kalitlari.** Karta to'lovi kodi tayyor, lekin Payme/Click/Uzum kalitlari

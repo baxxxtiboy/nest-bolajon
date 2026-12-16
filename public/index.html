@@ -62,6 +62,7 @@
   <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/app.css">
+  <link rel="stylesheet" href="/pult.css">
 </head>
 <body>
   <div id="splash" role="status" aria-live="polite">
@@ -98,11 +99,45 @@
 
   <section class="sheet" id="sheet" aria-live="polite"></section>
 
+  <section id="pult" class="pult" aria-label="Mashina pulti" hidden>
+    <div class="pult-top">
+      <button type="button" class="pult-x" id="pult-close" aria-label="Pultni yopish">✕</button>
+      <div class="grow">
+        <b class="mono" id="pult-code">BM</b>
+        <div class="pult-net" id="pult-net" role="status">Ulanmoqda…</div>
+      </div>
+      <span id="pult-bat"></span>
+      <b class="pult-time num" id="pult-time">--:--</b>
+    </div>
+
+    <div class="pult-seg" role="radiogroup" aria-label="Kim haydaydi">
+      <button type="button" role="radio" id="pult-me">🎮 Men haydayman</button>
+      <button type="button" role="radio" id="pult-kid">🧒 Bolam haydaydi</button>
+    </div>
+
+    <p class="pult-msg" id="pult-msg" aria-live="polite"></p>
+
+    <div class="pult-mid">
+      <div class="joy" id="joy" tabindex="0" role="application" aria-label="Joystik: yuqoriga oldinga, pastga orqaga, yonga burilish. Klaviaturada strelkalar.">
+        <i class="up">▲</i><i class="down">▼</i><i class="left">◀</i><i class="right">▶</i>
+        <span id="joy-knob"></span>
+      </div>
+      <div class="pult-seg small-seg" role="radiogroup" aria-label="Tezlik">
+        <button type="button" role="radio" data-speed="0.5">🐢 Sekin</button>
+        <button type="button" role="radio" data-speed="1">🐇 Tez</button>
+      </div>
+    </div>
+
+    <button type="button" class="pult-stop" id="pult-stop">STOP</button>
+    <p class="pult-note">Mashinani ko‘zdan qochirmang. Barmog‘ingizni olsangiz, mashina to‘xtaydi.</p>
+  </section>
+
   <div id="toast" class="toast" role="status" hidden></div>
   <div id="modal" class="modal" hidden></div>
 
   <script src="/vendor/leaflet/leaflet.js"></script>
   <script src="/common.js"></script>
+  <script src="/pult.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>

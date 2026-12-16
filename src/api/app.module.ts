@@ -13,6 +13,7 @@ import { KeepAliveService } from './keep-alive.service';
 import { CardModule } from './card/card.module';
 import { ReviewModule } from './review/review.module';
 import { RideModule } from './ride/ride.module';
+import { DriveModule } from './drive/drive.module';
 import { CarModule } from './car/car.module';
 import { TariffModule } from './tariff/tariff.module';
 import { UserModule } from './user/user.module';
@@ -36,6 +37,7 @@ import { ZoneModule } from './zone/zone.module';
     WalletModule,
     CardModule,
     RideModule,
+    DriveModule,
     ReviewModule,
     AdminModule,
   ],

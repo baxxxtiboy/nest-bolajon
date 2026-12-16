@@ -82,6 +82,8 @@ export const config = {
       ? env('REQUIRE_ONLINE') === 'true'
       : isProduction,
     offlineAfterSec: num('OFFLINE_AFTER_SEC', 60),
+    // Pultdan haydaganda eng katta tezlik, motor kuchining foizi (10-100)
+    driveMaxSpeed: Math.min(100, Math.max(10, num('DRIVE_MAX_SPEED', 60))),
     // Yaqin mashinalar qidiruvi: eng katta radius (metr)
     maxSearchRadius: 5_000,
   },

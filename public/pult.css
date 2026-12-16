@@ -1,0 +1,79 @@
+/* Mashina pulti (to'liq ekran) */
+.pult {
+  position: fixed; inset: 0; z-index: 1400;
+  display: flex; flex-direction: column; gap: 14px; align-items: center;
+  padding: max(14px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  background: #101511; color: #fff;
+  overflow: hidden auto; overscroll-behavior: none;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+body.pult-on { overflow: hidden; }
+.pult > * { width: min(440px, 100%); flex: none; }
+
+.pult-top { display: flex; align-items: center; gap: 12px; }
+.pult-x {
+  width: 44px; height: 44px; border-radius: 50%; border: 0;
+  background: #222a24; color: #fff; font-size: 17px; cursor: pointer;
+}
+.pult-net { font-size: 12.5px; color: #a9b4ab; }
+.pult-net.ok { color: #7ee2a0; }
+.pult-net.warn { color: #ffc46b; }
+.pult-net.bad { color: #ff9a9a; }
+.pult-top .battery { color: #7ee2a0 !important; }
+.pult-time { font-size: 26px; letter-spacing: -0.03em; }
+.pult-time.ending { color: #ff9a9a; }
+
+.pult-seg { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: #1c231e; }
+.pult-seg button {
+  flex: 1; min-height: 46px; border: 0; border-radius: 11px;
+  background: none; color: #cfd7d0; font: inherit; font-weight: 650; cursor: pointer;
+}
+.pult-seg button.on { background: #ff7a1a; color: #2b1100; }
+.pult-seg button:disabled { opacity: .5; cursor: not-allowed; }
+.small-seg { width: min(260px, 100%); }
+.small-seg button { min-height: 40px; font-size: 14px; }
+.small-seg button.on { background: #3a443c; color: #fff; }
+
+.pult-msg { min-height: 2.9em; display: grid; place-items: center; text-align: center; color: #cfd7d0; }
+.pult-msg.ok { color: #7ee2a0; }
+.pult-msg.warn { color: #ffc46b; }
+.pult-msg.bad { color: #ff9a9a; }
+
+.pult-mid { flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
+.joy {
+  position: relative; width: min(270px, 72vw, 40vh); min-width: 170px; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle, #28312a 0 40%, #1c231e 41%);
+  border: 2px solid #37413a; touch-action: none; cursor: grab;
+}
+.joy:focus-visible { outline: 3px solid rgb(255 122 26 / .6); outline-offset: 3px; }
+.joy.on { border-color: #ff7a1a; cursor: grabbing; }
+.joy.off { opacity: .4; cursor: not-allowed; }
+.joy i { position: absolute; font-style: normal; color: #7d8a80; font-size: 20px; line-height: 1; }
+.joy .up { top: 12px; left: 50%; transform: translateX(-50%); }
+.joy .down { bottom: 12px; left: 50%; transform: translateX(-50%); }
+.joy .left { left: 12px; top: 50%; transform: translateY(-50%); }
+.joy .right { right: 12px; top: 50%; transform: translateY(-50%); }
+#joy-knob {
+  position: absolute; left: 34%; top: 34%; width: 32%; height: 32%; border-radius: 50%;
+  background: #ff7a1a; box-shadow: 0 8px 20px rgb(0 0 0 / .45); pointer-events: none;
+}
+.joy:not(.on) #joy-knob { transition: transform .12s ease-out; }
+
+.pult-stop {
+  min-height: 72px; border: 0; border-radius: 18px;
+  background: #d63b3b; color: #fff; font: inherit; font-size: 26px; font-weight: 800; letter-spacing: .06em; cursor: pointer;
+}
+.pult-stop:active { background: #b92c2c; }
+.pult-stop.go { background: #ff7a1a; color: #2b1100; font-size: 20px; letter-spacing: 0; }
+.pult-note { font-size: 12.5px; text-align: center; color: #a9b4ab; }
+
+/* Telefon yonboshlaganda */
+@media (orientation: landscape) and (max-height: 520px) {
+  .pult { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 20px; align-content: center; justify-items: center; }
+  .pult-mid { grid-column: 2; grid-row: 1 / 6; }
+  .joy { width: min(240px, 62vh); }
+  .pult-msg { min-height: 0; }
+}
+
+/* Xabarcha STOP tugmasini yopib qolmasin */
+body.pult-on .toast { bottom: auto; top: max(76px, env(safe-area-inset-top)); }
