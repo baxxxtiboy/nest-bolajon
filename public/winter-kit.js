@@ -2,7 +2,7 @@
    Ulash: <script>window.WK_I18N={ru:{"Asl matn":"Перевод"},en:{"Asl matn":"Translation"}}</script>
           <script src="winter-kit.js" defer></script>
    Sozlash (script tegida): data-lang="off" — sayt o'z tarjimasiga ega bo'lsa;
-   data-bottom="70px" — panelni pastki menyudan yuqoriga ko'tarish. */
+   data-bottom="70px" — panelni pastki menyudan yuqoriga ko'tarish; data-top="10px" — panelni tepaga qo'yish. */
 (function () {
   if (window.__wk) return; window.__wk = 1;
   var me = document.currentScript || document.querySelector('script[src*="winter-kit"]');
@@ -119,13 +119,13 @@
   function start() {
     nativeDark = bgDark();
     var bar = document.createElement('div'); bar.className = 'wk-bar'; bar.setAttribute('role', 'toolbar');
-    var flip = !nativeDark && get('flip', '0') === '1'; applyTheme(flip); // o'zi qorong'i saytga tugma kerak emas
+    var flip = !nativeDark && opt.theme !== 'off' && get('flip', '0') === '1'; applyTheme(flip); // o'zi qorong'i saytga tugma kerak emas
     var tb = btn('', 'Dark mode', function () { flip = !flip; set('flip', flip ? '1' : '0'); applyTheme(flip); paint(); if (cv && raf) snow(true); });
     var sOn = get('snow', reduce ? '0' : '1') === '1';
     var sb = btn('❄', 'Qor', function () { sOn = !sOn; set('snow', sOn ? '1' : '0'); sb.setAttribute('aria-pressed', sOn); snow(sOn); });
     sb.setAttribute('aria-pressed', sOn);
     function paint() { tb.textContent = (nativeDark !== flip) ? '☀' : '🌙'; }
-    paint(); bar.appendChild(sb); if (!nativeDark) bar.appendChild(tb);
+    paint(); bar.appendChild(sb); if (!nativeDark && opt.theme !== 'off') bar.appendChild(tb); // data-theme="off": saytning o'z dark mode'i bor
     if (opt.lang !== 'off' && (DICT.ru || DICT.en)) {
       var lb = btn('', 'Til / Язык / Language', function () { setLang(LANGS[(LANGS.indexOf(lang) + 1) % 3]); lb.textContent = lang.toUpperCase(); });
       bar.appendChild(lb);
@@ -133,6 +133,7 @@
       var l = get('lang', 'uz'); lb.textContent = l.toUpperCase(); if (l !== 'uz') setLang(l);
     }
     if (opt.bottom) bar.style.bottom = opt.bottom; // pastki menyusi bor saytlar uchun
+    if (opt.top) { bar.style.top = opt.top; bar.style.bottom = 'auto'; } // pastda joystik bo'lsa
     document.body.appendChild(bar);
     snow(sOn);
   }
