@@ -18,7 +18,7 @@
     'html.wk-dark img,html.wk-dark video,html.wk-dark canvas,html.wk-dark iframe,html.wk-dark svg image,html.wk-dark [data-wk-keep],html.wk-dark .wk-bar{filter:invert(1) hue-rotate(180deg)}' +
     '#wk-snow{position:fixed;inset:0;pointer-events:none;z-index:2147483000}' +
     '.wk-bar{position:fixed;left:10px;bottom:10px;z-index:2147483001;display:flex;gap:4px;padding:4px;border-radius:999px;' +
-    'background:rgba(20,24,33,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 4px 14px rgba(0,0,0,.25);font:600 12px/1 system-ui,sans-serif}' +
+    'background:rgba(20,24,33,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 4px 14px rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.16);font:600 12px/1 system-ui,sans-serif}' +
     '.wk-bar button{all:unset;cursor:pointer;min-width:30px;height:30px;padding:0 6px;border-radius:999px;color:#fff;text-align:center;box-sizing:border-box;display:flex;align-items:center;justify-content:center}' +
     '.wk-bar button:hover{background:rgba(255,255,255,.14)}.wk-bar button:focus-visible{outline:2px solid #8ab4ff}' +
     '.wk-bar button[aria-pressed="false"]{opacity:.5}';
@@ -39,8 +39,11 @@
   var cv, ctx, flakes = [], raf = 0, W = 0, H = 0;
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function resize() { var r = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * r; cv.height = H * r; ctx.setTransform(r, 0, 0, r, 0, 0); }
-  function flake(top) { return { x: Math.random() * W, y: top ? -10 : Math.random() * H, r: 1 + Math.random() * 2.6, s: .4 + Math.random() * 1.1, d: Math.random() * 6.28, o: .45 + Math.random() * .5 }; }
+  function flake(top) { return { x: Math.random() * W, y: top ? -10 : Math.random() * H, r: 1 + Math.random() * 2.6, s: (.4 + Math.random() * 1.1) * (reduce ? .45 : 1), d: Math.random() * 6.28, o: .45 + Math.random() * .5 }; }
+  var frame = 0;
+  function paintColor() { ctx.fillStyle = (bgDark() !== root.classList.contains('wk-dark')) ? '#fff' : '#9fb6d6'; }
   function tick() {
+    if (++frame % 120 === 0) paintColor(); // sayt o'z temasini almashtirsa, qor rangi ham moslashadi
     ctx.clearRect(0, 0, W, H);
     for (var i = 0; i < flakes.length; i++) {
       var f = flakes[i]; f.d += .01; f.y += f.s; f.x += Math.sin(f.d) * .45;
@@ -53,15 +56,15 @@
     if (on && !cv) {
       cv = document.createElement('canvas'); cv.id = 'wk-snow'; cv.setAttribute('aria-hidden', 'true');
       document.body.appendChild(cv); ctx = cv.getContext('2d'); resize(); addEventListener('resize', resize);
-      var n = Math.round(Math.min(90, W * H / 14000));
+      var n = Math.round(Math.min(90, W * H / 14000) * (reduce ? .5 : 1)); // harakat kamaytirilgan bo'lsa: kamroq va sekinroq
       for (var i = 0; i < n; i++) flakes.push(flake(false));
     }
     if (!cv) return;
     cv.style.display = on ? '' : 'none';
     cancelAnimationFrame(raf); raf = 0;
-    if (on) { ctx.fillStyle = (nativeDark !== root.classList.contains('wk-dark')) ? '#fff' : '#9fb6d6'; tick(); }
+    if (on) { paintColor(); tick(); }
   }
-  document.addEventListener('visibilitychange', function () { if (get('snow', reduce ? '0' : '1') === '1') { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else if (!raf) snow(true); } });
+  document.addEventListener('visibilitychange', function () { if (get('snow', '1') === '1') { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else if (!raf) snow(true); } });
 
   /* ---------- til ---------- */
   var DICT = window.WK_I18N || {}, LANGS = ['uz', 'ru', 'en'];
@@ -75,8 +78,8 @@
     var v = d[t.replace(/\s+/g, ' ')];
     if (v != null) return s.replace(t, v);
     var r = d._r; // shablonlar: ["^(\\d+) kishiga kichik$", "мал для $1 чел."]
-    if (r) for (var i = 0; i < r.length; i++) { var re = r[i][2] || (r[i][2] = new RegExp(r[i][0])); if (re.test(t)) return s.replace(t, t.replace(re, r[i][1])); }
-    var w = d._w; // matn ichidagi so'zlar: "420 000 so'm" -> "420 000 сум"
+    if (r) for (var i = 0; i < r.length; i++) { var re = r[i][2] || (r[i][2] = new RegExp(r[i][0])); if (re.test(t)) { s = s.replace(t, t.replace(re, r[i][1])); break; } }
+    var w = d._w; // shablondan keyin ham: "Старт 3 000 so'm" -> "Старт 3 000 сум" // matn ichidagi so'zlar: "420 000 so'm" -> "420 000 сум"
     if (w) for (var k in w) if (s.indexOf(k) > -1) s = s.split(k).join(w[k]);
     return s;
   }
@@ -121,7 +124,7 @@
     var bar = document.createElement('div'); bar.className = 'wk-bar'; bar.setAttribute('role', 'toolbar');
     var flip = !nativeDark && opt.theme !== 'off' && get('flip', '0') === '1'; applyTheme(flip); // o'zi qorong'i saytga tugma kerak emas
     var tb = btn('', 'Dark mode', function () { flip = !flip; set('flip', flip ? '1' : '0'); applyTheme(flip); paint(); if (cv && raf) snow(true); });
-    var sOn = get('snow', reduce ? '0' : '1') === '1';
+    var sOn = get('snow', '1') === '1';
     var sb = btn('❄', 'Qor', function () { sOn = !sOn; set('snow', sOn ? '1' : '0'); sb.setAttribute('aria-pressed', sOn); snow(sOn); });
     sb.setAttribute('aria-pressed', sOn);
     function paint() { tb.textContent = (nativeDark !== flip) ? '☀' : '🌙'; }
