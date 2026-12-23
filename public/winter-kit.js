@@ -16,7 +16,7 @@
   css.textContent =
     'html.wk-dark{filter:invert(.92) hue-rotate(180deg);background:#fff}' +
     'html.wk-dark img,html.wk-dark video,html.wk-dark canvas,html.wk-dark iframe,html.wk-dark svg image,html.wk-dark [data-wk-keep],html.wk-dark .wk-bar{filter:invert(1) hue-rotate(180deg)}' +
-    '#wk-snow{position:fixed;inset:0;pointer-events:none;z-index:2147483000}' +
+    '#wk-snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2147483000}' +
     '.wk-bar{position:fixed;left:10px;bottom:10px;z-index:2147483001;display:flex;gap:4px;padding:4px;border-radius:999px;' +
     'background:rgba(20,24,33,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 4px 14px rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.16);font:600 12px/1 system-ui,sans-serif}' +
     '.wk-bar button{all:unset;cursor:pointer;min-width:30px;height:30px;padding:0 6px;border-radius:999px;color:#fff;text-align:center;box-sizing:border-box;display:flex;align-items:center;justify-content:center}' +
